@@ -7,6 +7,7 @@ from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import FunctionTransformer
 
 from sklearn.svm import SVC
 
@@ -33,9 +34,6 @@ for col in num_cols:
     df.loc[(df[col] < lower_fence) | (df[col] > upper_fence), col] = median_value
     
 
-# Square root Transformation for the right skewed columns
-df['EstimatedSalary'] = np.sqrt(df['EstimatedSalary'])
-
 # Train test split
 target = 'Purchased'
 X = df.drop(columns=[target], axis=1)
@@ -47,10 +45,10 @@ numeric_features = X.select_dtypes(include=['int64', 'float64']).columns
 categorical_features = X.select_dtypes(include=['object']).columns
 
 
-
 # Preprocessing
 num_transformer = Pipeline(steps=[
     ('imputer', SimpleImputer(strategy='median')),
+    ('sqrt', FunctionTransformer(np.sqrt)),
     ('scaler', StandardScaler())
 ])
 
@@ -65,13 +63,13 @@ preprocessor = ColumnTransformer(transformers=[
 ])
 
 # SVC Model
-svc_cls = SVC(C=1, gamma=1.0, kernel = 'rbf', random_state=42)
+svc_model = SVC(C=1, gamma=1.0, class_weight='balanced', kernel = 'rbf', random_state=0)
 
 
 # Pipe line
 svc_pipe = Pipeline([
         ('preprosessor', preprocessor),
-        ('model', svc_cls)
+        ('model', svc_model)
     ])
 
 
@@ -83,10 +81,11 @@ X_train, X_test, y_train, y_test = train_test_split(
     stratify=y
 )
 
+# Fit the model
 svc_pipe.fit(X_train, y_train)
 
 
-# Evaluation
+# Evaluation metrics
 y_pred = svc_pipe.predict(X_test)
 accuracy = accuracy_score(y_test, y_pred)
 precision = precision_score(y_test, y_pred)
@@ -101,11 +100,12 @@ print("F1 score:", f1)
 print()
 
 # Classification report
+print('Classification Report\n')
 print(classification_report(y_test, y_pred))
 
-print('Confusion Matrix')
-conf_mat = confusion_matrix(y_test, y_pred)
-print(conf_mat)
+# Confusion matrix
+print('Confusion Matrix\n')
+print(confusion_matrix(y_test, y_pred))
 print('\n')
 
 

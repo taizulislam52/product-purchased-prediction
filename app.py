@@ -19,7 +19,6 @@ def predict_product_purchased(Gender, Age, EstimatedSalary):
     # Predict (Returns 0 or 1)
     prediction = model.predict(input_df)[0]
     
-    # Logic to convert binary to string
     # If prediction is 1, return "Yes", otherwise "No"
     result = "Yes" if prediction == 1 else "No"
     
@@ -28,12 +27,12 @@ def predict_product_purchased(Gender, Age, EstimatedSalary):
 # Main UI Interface
 inputs = [
     gr.Radio(["Male", "Female"], label="Gender"),
-    gr.Slider(minimum=18, maximum=40, step=1, label="Age", value=18), # Set value to 18
+    gr.Slider(minimum=18.0, maximum=60.0, step=1, label="Age", value=18), # Set value to 18
     gr.Slider(
         minimum=15000.0, 
         maximum=150000.0, 
         step=500.0, 
-        label="Annual Salary ($)",
+        label="Annual Salary",
         value=15000.0 
     )
 ]
